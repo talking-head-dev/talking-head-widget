@@ -1,0 +1,19 @@
+# .controlfreak/setup.yml: how ControlFreak works with this repo.
+# A version is active only once the human grants it.
+#
+# talking-head-widget: the commands of its publish workflow (.github/workflows/publish.yml)
+# and CLAUDE.md. A change to the head modules is also a change in talking-head-web (it
+# compiles these sources): the web member's own file runs its checks.
+version: 1
+commands:
+  # vitest run; one file: cf-test src/clip.test.ts (add -t "<name>" for one test)
+  test:      { run: "yarn test:run", timeout_s: 1800 }
+  typecheck: { run: "yarn typecheck" }
+  lint:      { run: "yarn lint" }
+  # vite build (ES + IIFE) and the declarations; not a check, run it when exports or the bundle change
+  build:     { run: "yarn build", args: false }
+  install:   { run: "yarn install --frozen-lockfile" }
+checks: [test, typecheck, lint]
+setup:
+  # Each clone gets its own node_modules from Yarn's cache (ARCHITECTURE.md).
+  run: install
